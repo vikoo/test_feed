@@ -35,6 +35,12 @@ class ReadsBypassTheProxyCacheTest(unittest.TestCase):
         q = self.sent_query(apis.driver_standing_exists_for_grid, {"data": {"byPrimaryGrid": {"data": []}, "byExtraGrid": {"data": []}}}, False, 90)
         self.assertTrue(q.startswith("# ") and q.endswith(api_queries.query_driver_standings_for_season_grid))
 
+    def test_constructor_standings_read_is_cache_busted(self):
+        # Valencia 2026: the cached copy kept the runner's standings check on pre-Sprint totals for hours.
+        q = self.sent_query(apis.fetch_constructor_standings_for_season_moto_gp,
+                            {"data": {"constructorStandings": {"data": []}}}, False, "2026")
+        self.assertTrue(q.startswith("# ") and q.endswith(api_queries.query_get_constructor_standing_moto_gp))
+
 
 class GridsByNumberTest(unittest.TestCase):
     def test_groups_all_active_grids_and_skips_old_ones(self):
@@ -89,3 +95,13 @@ class CreateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfficialStandingsBypassCloudFrontTest(unittest.TestCase):
+    def test_each_read_sends_a_unique_parameter(self):
+        from cron.moto_gp import moto_gp_api
+        for fn in (moto_gp_api.fetch_rider_standings, moto_gp_api.fetch_constructor_standings):
+            with mock.patch.object(moto_gp_api.requests, "get", return_value=response({})) as get:
+                fn("s"); fn("s")
+            a, b = (c.kwargs["params"]["_t"] for c in get.call_args_list)
+            self.assertNotEqual(a, b)

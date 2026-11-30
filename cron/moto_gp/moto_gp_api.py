@@ -182,7 +182,8 @@ def fetch_constructor_standings(season_uuid: str) :
     # https://api.pulselive.motogp.com/motogp/v2/results/world-standings?type=constructor&season=e88b4e43-2209-47aa-8e83-0e0b1cedde6e&category=e8c110ad-64aa-4e8e-8a86-f2f152f6a942
     constructor_standings_end_point = end_point + "/v2/results/world-standings?type=constructor&season=" + season_uuid + "&category=" + TARGET_CATEGORY_ID_FOR_RACE_RESULT
     logger.debug(f"constructor_standings_end_point: {constructor_standings_end_point}")
-    response = requests.get(constructor_standings_end_point, timeout=30)
+    # CloudFront serves this with stale-while-revalidate=600: a unique parameter reaches the origin.
+    response = requests.get(constructor_standings_end_point, params={"_t": str(time.time_ns())}, timeout=30)
     response.raise_for_status()
 
     events = response.json()
@@ -192,6 +193,7 @@ def fetch_constructor_standings(season_uuid: str) :
 def fetch_rider_standings(season_uuid: str) :
     rider_standings_end_point = end_point + "/v2/results/world-standings?type=rider&season=" + season_uuid + "&category=" + TARGET_CATEGORY_ID_FOR_RACE_RESULT
     logger.debug(f"rider_standings_end_point: {rider_standings_end_point}")
-    response = requests.get(rider_standings_end_point, timeout=30)
+    # CloudFront serves this with stale-while-revalidate=600: a unique parameter reaches the origin.
+    response = requests.get(rider_standings_end_point, params={"_t": str(time.time_ns())}, timeout=30)
     response.raise_for_status()
     return response.json()

@@ -178,5 +178,53 @@ class UpdateStatsOrderingTest(unittest.TestCase):
         self.assertEqual(run_stats(all_results, standings), {502: 1, 501: 2})
 
 
+
+def run_stats_numbered(all_results, standings, official):
+    """standings: list of (standings_id, current_position, grid_id, driver_number); official: [(number, pos, pts)]."""
+    from cron.stats_calc.moto_gp.moto_gp_stats_update_utils import update_moto_gp_stats
+
+    driver_standings = [{"id": sid, "attributes": {"position": position, "seasonGrid": {"data": {
+        "id": grid, "attributes": {"driverNumber": number}}}}} for sid, position, grid, number in standings]
+    official_riders = None if official is None else [
+        {"rider": {"number": n}, "position": pos, "points": pts} for n, pos, pts in official]
+    with mock.patch("cron.stats_calc.moto_gp.moto_gp_stats_update_utils.update_driver_standings") as upd, \
+            mock.patch("cron.stats_calc.moto_gp.moto_gp_stats_update_utils.update_team_standings"):
+        update_moto_gp_stats("2026", all_results, driver_standings, [], official_riders)
+    return {call.kwargs["row_id"]: call.kwargs["driver_map"]["position"] for call in upd.call_args_list}
+
+
+class OfficialTieOrderTest(unittest.TestCase):
+    # Valencia 2026 after the Sprint: #44 (GP 13, 14, Sprint 9) and #47 (GP 12, 15, 15) on 6 points.
+    # The FIM countback puts #47 first (12th beats 13th); the official table put #44 first.
+    RESULTS = [res(13, 12, grid=93, points=3), res(14, 14, grid=93, points=2), res(9, 22, rtype="Sprint", grid=93, points=1),
+               res(12, 6, grid=88, points=4), res(15, 10, grid=88, points=1), res(15, 12, grid=88, points=1)]
+    STANDINGS = [(144, 25, 93, 44), (147, 24, 88, 47)]
+
+    def test_valencia_tie_follows_the_official_table(self):
+        got = run_stats_numbered(self.RESULTS, self.STANDINGS, [(44, 24, 6), (47, 25, 6)])
+        self.assertEqual(got, {144: 1, 147: 2})
+
+    def test_without_the_official_table_the_countback_decides(self):
+        self.assertEqual(run_stats_numbered(self.RESULTS, self.STANDINGS, None), {147: 1, 144: 2})
+
+    def test_official_table_not_yet_updated_is_ignored(self):
+        # Official points for #44 differ from the app (table not current): its order must not be used.
+        got = run_stats_numbered(self.RESULTS, self.STANDINGS, [(44, 24, 5), (47, 25, 6)])
+        self.assertEqual(got, {147: 1, 144: 2})
+
+    def test_rider_missing_from_the_official_table_keeps_the_countback(self):
+        self.assertEqual(run_stats_numbered(self.RESULTS, self.STANDINGS, [(44, 24, 6)]), {147: 1, 144: 2})
+
+    def test_official_order_never_beats_points(self):
+        results = self.RESULTS + [res(10, 22, grid=88, points=6)]   # #47 now 12 points
+        got = run_stats_numbered(results, self.STANDINGS, [(44, 24, 6), (47, 25, 12)])
+        self.assertEqual(got, {147: 1, 144: 2})
+
+    def test_riders_not_tied_are_unaffected_by_official_positions(self):
+        results = [res(1, 1, grid=1, points=25), res(2, 1, grid=2, points=20)]
+        got = run_stats_numbered(results, [(1, 2, 1, 93), (2, 1, 2, 73)], [(93, 2, 25), (73, 1, 20)])
+        self.assertEqual(got, {1: 1, 2: 2})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -40,7 +40,12 @@ def process_update_moto_gp_stats(season_year: str):
     driver_standings, team_standings = fetch_driver_team_standings_for_season(is_f1_feed=False, season=season_year)
     driver_standings = ensure_driver_standings_for_season(season_year, driver_standings, team_standings)
     warn_uncounted_result_grids(race_results, driver_standings)
-    update_moto_gp_stats(season_year, race_results, driver_standings, team_standings)
+    try:
+        official_riders = fetch_rider_standings(fetch_season(year=season_year))["classification"]["rider"]
+    except Exception as e:
+        logger.warning(f"official rider table not readable, ties use the FIM countback only: {type(e).__name__}: {e}")
+        official_riders = None
+    update_moto_gp_stats(season_year, race_results, driver_standings, team_standings, official_riders)
     process_constructor_stats_update(season_year)
     update_config_for_stats(is_f1_feed=False, season_year=season_year)
 
