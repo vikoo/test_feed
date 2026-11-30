@@ -1,7 +1,40 @@
 {
   "data": {
     "grandPrixes": {
-      "data": []
+      "data": [
+        {
+          "id": "85",
+          "attributes": {
+            "name": "THAILAND GP 27",
+            "startDate": "2027-03-05T01:00:00.000Z",
+            "fullName": "THAILAND GRAND PRIX",
+            "endDate": "2027-03-07T11:00:00.000Z",
+            "round": "01",
+            "season": {
+              "data": {
+                "attributes": {
+                  "year": "2027"
+                }
+              }
+            },
+            "track": {
+              "data": {
+                "id": "1",
+                "attributes": {
+                  "name": "Chang International Circuit",
+                  "imageOutline": "https://purple-sector-bucket.s3.ap-south-1.amazonaws.com/tracks/chang_thailand.png",
+                  "image": "https://purple-sector-bucket.s3.ap-south-1.amazonaws.com/wheelie/tracks/detailed/chang_thailand.png",
+                  "imageFancy": null,
+                  "city": "Buriram",
+                  "country": "Thailand",
+                  "latitude": 14.95811075671484,
+                  "longitude": 103.08484915515275
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "races": {
       "data": []
