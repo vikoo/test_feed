@@ -10,7 +10,35 @@ MOTO_RACE_QUALI2 = "QNR2"
 MOTO_PRACTICE_TYPES = ("FP1", "PRACTICE", "FP2")
 
 
-def update_moto_gp_stats(season, all_race_results, driver_standings, team_standings):
+def official_tie_order(drivers_list, number_by_stats_id, official_riders):
+    """{id(stats): official position} for riders in a points tie whose order the official table settles.
+
+    Used only when every rider of the tie group is in the official table with the same points as the app,
+    so the official table is current for that group (it lags a session by minutes to hours). Any other
+    group gets 0 and falls back to the FIM Art. 1.28.7 countback. Valencia 2026: #44 and #47 on 6 points,
+    the official table ranked #44 first, the countback #47; the app differed from motogp.com for a day."""
+    official = {}
+    for o in official_riders or []:
+        try:
+            official[int(o["rider"]["number"])] = (int(o["position"]), float(o.get("points") or 0))
+        except (KeyError, TypeError, ValueError):
+            continue
+    groups = {}
+    for x in drivers_list:
+        groups.setdefault(float(x["points"]), []).append(x)
+    out = {}
+    for pts, members in groups.items():
+        if len(members) < 2:
+            continue
+        found = [official.get(number_by_stats_id.get(id(x))) for x in members]
+        if all(f is not None and f[1] == pts for f in found):
+            for x, f in zip(members, found):
+                out[id(x)] = f[0]
+            logger.info(f"tie on {pts} points ordered as the official table: {sorted(f[0] for f in found)}")
+    return out
+
+
+def update_moto_gp_stats(season, all_race_results, driver_standings, team_standings, official_riders=None):
     logger.info(f"## updateStats: {season}")
 
     driver_season_grid_id_to_stats_map = {}
@@ -98,6 +126,7 @@ def update_moto_gp_stats(season, all_race_results, driver_standings, team_standi
     # --------------------------------------------------
     drivers_list = []
     tie_break_by_stats_id = {}
+    number_by_stats_id = {}
     for standing in driver_standings:
         grid_id = (
             standing.get("attributes", {})
@@ -115,6 +144,10 @@ def update_moto_gp_stats(season, all_race_results, driver_standings, team_standi
             stats = driver_season_grid_id_to_stats_map[grid_id]
             tie_grid_ids = [grid_id]
         drivers_list.append(stats)
+        number_by_stats_id[id(stats)] = (
+            ((standing.get("attributes", {}).get("seasonGrid") or {}).get("data") or {})
+            .get("attributes", {}) or {}
+        ).get("driverNumber")
         # FIM Art. 1.28.7: Grand Prix race countback, Sprints excluded. Kept outside the
         # stats dict because that dict is uploaded as-is to Strapi.
         tie_break_by_stats_id[id(stats)] = gp_tie_break_key([
@@ -122,9 +155,11 @@ def update_moto_gp_stats(season, all_race_results, driver_standings, team_standi
             if _get_val(r, ["attributes", "seasonGrid", "data", "id"]) in tie_grid_ids
         ])
 
+    official_order = official_tie_order(drivers_list, number_by_stats_id, official_riders)
     drivers_list.sort(
         key=lambda x: (
             -x["points"],
+            official_order.get(id(x), 0),
             *tie_break_by_stats_id[id(x)],
             x["position"]
         )

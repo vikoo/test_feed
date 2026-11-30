@@ -95,3 +95,13 @@ class CreateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfficialStandingsBypassCloudFrontTest(unittest.TestCase):
+    def test_each_read_sends_a_unique_parameter(self):
+        from cron.moto_gp import moto_gp_api
+        for fn in (moto_gp_api.fetch_rider_standings, moto_gp_api.fetch_constructor_standings):
+            with mock.patch.object(moto_gp_api.requests, "get", return_value=response({})) as get:
+                fn("s"); fn("s")
+            a, b = (c.kwargs["params"]["_t"] for c in get.call_args_list)
+            self.assertNotEqual(a, b)

@@ -310,6 +310,22 @@ def fetch_standings_diffs(year: str) -> list:
     return standings_diffs(drivers, teams, ctors, riders, off_teams, off_ctors)
 
 
+def sync_constructors_from_official(year: str):
+    """The app's constructor table is a copy of the official one. The copy made right after a Sprint or Race
+    often comes before the official table has the new points (Valencia 2026: 598 copied at 14:55 UTC, official
+    610 from about 16:15, copied again only at 22:03 by the throttled stats job)."""
+    from cron.stats_calc.moto_gp.moto_gp_stats_update import process_constructor_stats_update
+    from cron.strapi_api.apis import update_config_for_stats
+    process_constructor_stats_update(year)
+    update_config_for_stats(is_f1_feed=False, season_year=year)
+
+
+def copyable_constructor_diffs(diffs: list) -> bool:
+    """A constructor the app already has, with other points than the official table: a copy fixes it.
+    A constructor missing in the app ("app None") needs a new row by hand; copying again would not help."""
+    return any(d.startswith("constructor ") and ": app None " not in d for d in diffs)
+
+
 def pulselive(path: str):
     # CloudFront serves these with stale-while-revalidate=600: a unique parameter always reaches the origin.
     r = requests.get(f"{PULSELIVE}/{path}", params={"_t": str(time.time_ns())}, timeout=30)
@@ -356,6 +372,13 @@ def make_pass(min_interval=timedelta(minutes=15)):
                 diffs = fetch_standings_diffs(str(year))
             except Exception as e:
                 diffs = [f"standings check failed: {type(e).__name__}: {e}"]
+            if copyable_constructor_diffs(diffs):
+                try:
+                    sync_constructors_from_official(str(year))
+                    logger.info(f"constructor table copied again from the official table: {[d for d in diffs if d.startswith('constructor ')]}")
+                    diffs = fetch_standings_diffs(str(year))
+                except Exception as e:
+                    diffs = diffs + [f"constructor copy failed: {type(e).__name__}: {e}"]
             fresh = now - latest < timedelta(hours=PENDING_HOURS)
             _state["standings"] = {"last": now, "pending": bool(diffs) and fresh}
             if diffs and not fresh:

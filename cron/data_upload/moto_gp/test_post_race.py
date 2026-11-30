@@ -224,3 +224,46 @@ class PartsAndPdfTest(unittest.TestCase):
             with mock.patch.object(m.requests, "get", return_value=mock.Mock(json=lambda: sessions, raise_for_status=lambda: None)):
                 self.assertEqual(m.fetch_session("Race", "ev"), want)
 
+
+
+class ConstructorResyncTest(unittest.TestCase):
+    NOW = datetime(2026, 11, 28, 16, 30, tzinfo=timezone.utc)
+    RACES = [{"id": "612", "attributes": {"type": "Sprint", "startTime": "2026-11-28T14:00:00.000Z", "grandPrix": {"data": {
+        "id": "48", "attributes": {"shortName": "VAL", "isCancelled": None, "season": {"data": {"attributes": {"year": "2026"}}}}}}}}]
+
+    def run_pass(self, diffs_seq, sync_effect=None):
+        import cron.strapi_api.apis as apis
+        pr._state.clear()
+        with mock.patch.object(apis, "get_races_starting_between", return_value=self.RACES), \
+             mock.patch.object(pr, "run_gp", return_value=(False, [], [])), \
+             mock.patch.object(pr, "fetch_standings_diffs", side_effect=diffs_seq) as fetch, \
+             mock.patch.object(pr, "sync_constructors_from_official", side_effect=sync_effect) as sync:
+            pending, problems = pr.make_pass()(self.NOW)
+        return pending, problems, sync.call_count, fetch.call_count
+
+    def test_stale_constructor_table_is_copied_again_and_rechecked(self):
+        stale = ["constructor Aprilia: app 598.0 official 610"]
+        pending, problems, syncs, fetches = self.run_pass([stale, []])
+        self.assertEqual((syncs, fetches), (1, 2))
+        self.assertFalse(pending)
+        self.assertEqual(problems, [])
+
+    def test_rider_only_difference_does_not_copy_constructors(self):
+        _, _, syncs, fetches = self.run_pass([["rider #44: app (25, 6.0) official (24, 6.0)"]])
+        self.assertEqual((syncs, fetches), (0, 1))
+
+    def test_constructor_missing_in_the_app_is_not_copied(self):
+        _, _, syncs, _ = self.run_pass([["constructor Bimota: app None official 3"]])
+        self.assertEqual(syncs, 0)
+
+    def test_failed_copy_keeps_the_difference_and_says_so(self):
+        stale = ["constructor Aprilia: app 598.0 official 610"]
+        pending, problems, syncs, fetches = self.run_pass([stale], sync_effect=ConnectionError("strapi blip"))
+        self.assertEqual((syncs, fetches), (1, 1))
+        self.assertTrue(pending)               # within PENDING_HOURS: retried next check, not yet an alarm
+        self.assertEqual(problems, [])
+
+    def test_copyable_rule(self):
+        self.assertTrue(pr.copyable_constructor_diffs(["constructor KTM: app 378.0 official 385"]))
+        self.assertFalse(pr.copyable_constructor_diffs(["constructor X: app None official 3", "rider #1: app (1, 2.0) official (1, 3.0)"]))
+        self.assertFalse(pr.copyable_constructor_diffs(["standings check failed: Timeout: x"]))
