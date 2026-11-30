@@ -939,7 +939,7 @@ def fetch_constructor_standings_for_season_moto_gp(is_f1_feed: bool, season: str
     }
     logger.info(f"fetch_constructor_standings_for_season_moto_gp variables: {variables}")
 
-    resp = requests.post(end_point, json={'query': query_get_constructor_standing_moto_gp, "variables": variables}, headers=get_headers(is_f1_feed))
+    resp = requests.post(end_point, json={'query': no_cache(query_get_constructor_standing_moto_gp), "variables": variables}, headers=get_headers(is_f1_feed))
     resp.raise_for_status()
     result = resp.json()
     logger.debug(f"fetch_constructor_standings_for_season_moto_gp response: {result}")

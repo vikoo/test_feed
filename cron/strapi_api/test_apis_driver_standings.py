@@ -35,6 +35,12 @@ class ReadsBypassTheProxyCacheTest(unittest.TestCase):
         q = self.sent_query(apis.driver_standing_exists_for_grid, {"data": {"byPrimaryGrid": {"data": []}, "byExtraGrid": {"data": []}}}, False, 90)
         self.assertTrue(q.startswith("# ") and q.endswith(api_queries.query_driver_standings_for_season_grid))
 
+    def test_constructor_standings_read_is_cache_busted(self):
+        # Valencia 2026: the cached copy kept the runner's standings check on pre-Sprint totals for hours.
+        q = self.sent_query(apis.fetch_constructor_standings_for_season_moto_gp,
+                            {"data": {"constructorStandings": {"data": []}}}, False, "2026")
+        self.assertTrue(q.startswith("# ") and q.endswith(api_queries.query_get_constructor_standing_moto_gp))
+
 
 class GridsByNumberTest(unittest.TestCase):
     def test_groups_all_active_grids_and_skips_old_ones(self):
