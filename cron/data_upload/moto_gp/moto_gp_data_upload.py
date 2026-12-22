@@ -11,7 +11,7 @@ from loguru import logger
 is_update_enabled = False
 
 # A classification cannot be final before the session has run this long (minutes after startTime).
-MIN_SESSION_MINUTES = {"FP1": 45, "PRACTICE": 60, "FP2": 30, "QNR1": 15, "QNR2": 15, "Sprint": 20, "Race": 40}
+MIN_SESSION_MINUTES = {"FP1": 45, "PRACTICE": 60, "FP2": 30, "SPQ": 15, "FP3": 20, "QNR1": 15, "QNR2": 15, "Sprint": 20, "Race": 40}
 # A started session without a classification counts as "waiting" for this long, then it is given up
 # (cancelled or never published), so a runner does not wait for it forever.
 WAITING_WINDOW_HOURS = 8

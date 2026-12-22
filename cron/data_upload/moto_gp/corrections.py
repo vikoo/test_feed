@@ -25,6 +25,9 @@ SESSION_MAP = {
     "FP1": lambda s: s["type"] == "FP" and s.get("number") == 1,
     "PRACTICE": lambda s: s["type"] == "PR",
     "FP2": lambda s: s["type"] == "FP" and s.get("number") == 2,
+    # 2027 format: confirm exact Results API type/number for SPQ on Thailand GP weekend (2027-03-05).
+    "SPQ": lambda s: s["type"] in ("SPQ", "SQ", "SPRQ"),
+    "FP3": lambda s: s["type"] == "FP" and s.get("number") == 3,
     "QNR1": lambda s: s["type"] == "Q" and s.get("number") == 1,
     "QNR2": lambda s: s["type"] == "Q" and s.get("number") == 2,
     "Sprint": lambda s: s["type"] == "SPR",

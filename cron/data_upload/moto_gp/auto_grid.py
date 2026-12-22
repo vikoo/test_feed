@@ -20,7 +20,7 @@ import requests
 from loguru import logger
 
 DEFAULT_PHOTO = "https://purple-sector-bucket.s3.ap-south-1.amazonaws.com/wheelie/Season2025/riders/default_rider.png"
-SESSION_ORDER = ("FP1", "PRACTICE", "FP2", "QNR1", "QNR2", "Sprint", "Race")
+SESSION_ORDER = ("FP1", "PRACTICE", "FP2", "SPQ", "FP3", "QNR1", "QNR2", "Sprint", "Race")
 # Strapi stores short country names ("UK", not the API's "United Kingdom of Great Britain and Northern Ireland").
 COUNTRY_BY_ISO = {"GB": "UK", "TR": "Türkiye", "US": "USA", "CZ": "Czechia", "NL": "Netherlands", "KR": "South Korea"}
 

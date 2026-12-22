@@ -401,7 +401,7 @@ def make_pass(min_interval=timedelta(minutes=15)):
             else:
                 try:
                     changed, p, probs = run_gp(item["gp"], item["started"], now, pulselive,
-                                               lambda gid: get_race_results_for_grand_prix(False, gid, ["FP1", "PRACTICE", "FP2", "QNR1", "QNR2", "Sprint", "Race"]),
+                                               lambda gid: get_race_results_for_grand_prix(False, gid, ["FP1", "PRACTICE", "FP2", "SPQ", "FP3", "QNR1", "QNR2", "Sprint", "Race"]),
                                                counted_write)
                 except Exception as e:
                     logger.exception(f"post-race pass failed for GP {gp_id}")
