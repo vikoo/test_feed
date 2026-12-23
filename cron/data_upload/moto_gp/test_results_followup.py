@@ -300,7 +300,7 @@ class PushOnceTest(Base):
                         created_at=datetime(2026, 11, 21, 11, 33, tzinfo=timezone.utc))
         deps.write_session("603", q1, "QNR1"); deps.write_session("604", q1, "QNR2")
         self.follow(deps).run(datetime(2026, 11, 21, 11, 40, tzinfo=timezone.utc))
-        self.assertEqual(deps.kinds("push"), [("push", "🏁 Portugal GP: Grid is set")])
+        self.assertEqual(deps.kinds("push"), [("push", "🏁 Portugal GP: Race grid set")])
 
     def test_cancelled_grand_prix_is_skipped(self):
         deps = FakeDeps([race(cancelled=True)], {"600": FIX["official"]})

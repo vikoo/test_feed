@@ -313,7 +313,9 @@ class ResultsCopyTest(unittest.TestCase):
         self.assertEqual(got, {"FP1": ("📊 Portugal GP: FP1 results", "See who topped FP1 👀🔥"),
                                "PRACTICE": ("📊 Portugal GP: Practice", "Results are in: who made Q2? 🏁👀"),
                                "FP2": ("📊 Portugal GP: FP2 results", "See who topped FP2 👀🔥"),
-                               "QNR2": ("🏁 Portugal GP: Grid is set", "See who took pole 👀🔥"),
+                               "SPQ": ("📊 Portugal GP: Sprint grid", "See who took Sprint pole 👀🔥"),
+                               "FP3": ("📊 Portugal GP: FP3 results", "See who topped FP3 👀🔥"),
+                               "QNR2": ("🏁 Portugal GP: Race grid set", "See who took pole 👀🔥"),
                                "Sprint": ("⚡ Portugal GP: Sprint results", "See who won the Sprint 🏆🔥"),
                                "Race": ("🏆 Portugal GP: Race results", "See who won the Race 🏆🔥")})
 
@@ -338,6 +340,29 @@ class CopyEarlyWarningTest(unittest.TestCase):
     def test_every_2026_gp_name_is_clean(self):
         for name in GP_NAMES_2026:
             self.assertEqual(rem.copy_problems(name), [], name)
+
+    def test_every_2027_gp_name_and_new_format_is_clean(self):
+        from cron.data_upload.moto_gp import auto_grid, corrections, moto_gp_data_upload as up, results_followup as rf
+        from cron.moto_gp import moto_gp_api as api
+        gp_names_2027 = [*GP_NAMES_2026, "ARGENTINA GP 27", "GREAT BRITAIN GP 27", "SAN MARINO GP 27", "NETHERLANDS GP 27"]
+        for name in gp_names_2027:
+            self.assertEqual(rem.copy_problems(name), [], name)
+        for st in ("SPQ", "FP3"):
+            self.assertIn(st, api.event_category_map)
+            self.assertIn(st, api.race_session_map_from_strapi_to_moto_gp)
+            self.assertIn(st, corrections.SESSION_MAP)
+            self.assertIn(st, up.MIN_SESSION_MINUTES)
+            self.assertIn(st, auto_grid.SESSION_ORDER)
+            self.assertIn(st, rf.HOLD_MINUTES)
+        self.assertTrue(corrections.SESSION_MAP["SPQ"]({"type": "SPQ"}))
+        self.assertTrue(corrections.SESSION_MAP["FP3"]({"type": "FP", "number": 3}))
+        self.assertFalse(corrections.SESSION_MAP["FP3"]({"type": "FP", "number": 2}))
+        self.assertEqual(rem.build_messages(race(1, "FP2", FP1, name="THAILAND GP 27"))["en"],
+                         ("🔧 Thailand GP: FP2", "Final practice before Sprint Quali 🛠️👀"))
+        self.assertEqual(rem.build_messages(race(1, "SPQ", FP1, name="THAILAND GP 27"))["en"],
+                         ("⏱️ Thailand GP: Sprint Quali", "Sprint grid fight starts now ⚡🔥"))
+        self.assertEqual(rem.build_messages(race(1, "FP3", FP1, name="THAILAND GP 27"))["en"],
+                         ("🔧 Thailand GP: FP3", "Last practice before Q1 🛠️👀"))
 
     def test_a_longer_future_name_is_flagged(self):
         bad = rem.copy_problems("EMILIA ROMAGNA AND RIMINI COAST GP 27")

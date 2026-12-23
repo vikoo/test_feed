@@ -27,7 +27,7 @@ from loguru import logger
 from cron.utils import locales
 
 LEAD = timedelta(minutes=15)
-REMIND_TYPES = ("FP1", "PRACTICE", "FP2", "QNR1", "Sprint", "Race")
+REMIND_TYPES = ("FP1", "PRACTICE", "FP2", "SPQ", "FP3", "QNR1", "Sprint", "Race")
 MAX_PER_PASS = 1  # reminded sessions are at least 40 minutes apart; 2 due at once means bad data
 STATE_BRANCH = "motogp-state"
 STATE_PATH = "session_reminders_sent.json"
@@ -40,7 +40,9 @@ TEMPLATES = {
     "en": {
         "FP1": ("🏍️ {gp} is here!", "FP1 is about to start 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: Practice", "Top 10 go to Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "Last practice before Q1 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "Final practice before Sprint Quali 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: Sprint Quali", "Sprint grid fight starts now ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "Last practice before Q1 🛠️👀"),
         "QNR1": ("🎯 {gp}: Qualifying", "Pole fight is about to start ⏱️🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "12 points up for grabs 🏁🔥"),
         "Race": ("🏆 {gp}: Race day", "25 points on the line 🏁🔥"),
@@ -48,7 +50,9 @@ TEMPLATES = {
     "it": {
         "FP1": ("🏍️ {gp}: si parte!", "Le FP1 stanno per iniziare 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: Practice", "La top 10 va in Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "Ultime libere prima della Q1 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "Ultime libere prima della Sprint Q 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: Sprint Quali", "Inizia la sfida per la Sprint pole ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "Ultime libere prima della Q1 🛠️👀"),
         "QNR1": ("🎯 {gp}: Qualifiche", "La caccia alla pole sta per iniziare ⏱️🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "12 punti in palio 🏁🔥"),
         "Race": ("🏆 {gp}: giorno di gara", "25 punti in palio 🏁🔥"),
@@ -56,7 +60,9 @@ TEMPLATES = {
     "es": {
         "FP1": ("🏍️ ¡Llega el {gp}!", "La FP1 empieza en breve 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: Práctica", "El top 10 va a Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "Última práctica antes de la Q1 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "Última práctica antes de la Sprint Q 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: Sprint Quali", "Empieza la lucha por la Sprint pole ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "Última práctica antes de la Q1 🛠️👀"),
         "QNR1": ("🎯 {gp}: Clasificación", "La lucha por la pole empieza en breve ⏱️🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "12 puntos en juego 🏁🔥"),
         "Race": ("🏆 {gp}: día de carrera", "25 puntos en juego 🏁🔥"),
@@ -64,7 +70,9 @@ TEMPLATES = {
     "pt": {
         "FP1": ("🏍️ Chegou o {gp}!", "O FP1 já vai começar 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: Treino", "O top 10 vai ao Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "Último treino antes do Q1 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "Último treino antes da Sprint Q 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: Sprint Quali", "Briga pela Sprint pole vai começar ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "Último treino antes do Q1 🛠️👀"),
         "QNR1": ("🎯 {gp}: Classificação", "A briga pela pole já vai começar ⏱️🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "12 pontos em jogo 🏁🔥"),
         "Race": ("🏆 {gp}: dia de corrida", "25 pontos em jogo 🏁🔥"),
@@ -72,7 +80,9 @@ TEMPLATES = {
     "fr": {
         "FP1": ("🏍️ {gp} : c'est parti !", "Les FP1 vont commencer 🔥👀"),
         "PRACTICE": ("⏱️ {gp} : Practice", "Le top 10 file en Q2 🏁🔥"),
-        "FP2": ("🔧 {gp} : FP2", "Dernière séance avant la Q1 🛠️👀"),
+        "FP2": ("🔧 {gp} : FP2", "Dernière séance avant la Sprint Q 🛠️👀"),
+        "SPQ": ("⏱️ {gp} : Sprint Q", "La grille Sprint se joue maintenant ⚡🔥"),
+        "FP3": ("🔧 {gp} : FP3", "Dernière séance avant la Q1 🛠️👀"),
         "QNR1": ("🎯 {gp} : Qualifs", "La chasse à la pole va commencer ⏱️🔥"),
         "Sprint": ("⚡ {gp} : Sprint", "12 points en jeu 🏁🔥"),
         "Race": ("🏆 {gp} : jour de course", "25 points en jeu 🏁🔥"),
@@ -80,7 +90,9 @@ TEMPLATES = {
     "de": {
         "FP1": ("🏍️ {gp}: Es geht los!", "FP1 beginnt gleich 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: Practice", "Top 10 direkt in Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "Letztes Training vor Q1 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "Letztes Training vor Sprint-Quali 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: Sprint-Quali", "Kampf um die Sprint-Pole startet ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "Letztes Training vor Q1 🛠️👀"),
         "QNR1": ("🎯 {gp}: Qualifying", "Der Kampf um die Pole beginnt gleich ⏱️🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "12 Punkte zu holen 🏁🔥"),
         "Race": ("🏆 {gp}: Renntag", "25 Punkte zu holen 🏁🔥"),
@@ -88,7 +100,9 @@ TEMPLATES = {
     "ja": {
         "FP1": ("🏍️ {gp}開幕！", "まもなくFP1スタート 🔥👀"),
         "PRACTICE": ("⏱️ {gp}：プラクティス", "トップ10はQ2直行 🏁🔥"),
-        "FP2": ("🔧 {gp}：FP2", "予選前の最後の走行 🛠️👀"),
+        "FP2": ("🔧 {gp}：FP2", "スプリント予選前の最後の走行 🛠️👀"),
+        "SPQ": ("⏱️ {gp}：スプリント予選", "まもなくスプリント予選スタート ⚡🔥"),
+        "FP3": ("🔧 {gp}：FP3", "予選前の最後の走行 🛠️👀"),
         "QNR1": ("🎯 {gp}：予選", "まもなくポール争いスタート ⏱️🔥"),
         "Sprint": ("⚡ {gp}：スプリント", "12ポイントをかけた戦い 🏁🔥"),
         "Race": ("🏆 {gp}：決勝", "25ポイントをかけた戦い 🏁🔥"),
@@ -96,7 +110,9 @@ TEMPLATES = {
     "ko": {
         "FP1": ("🏍️ {gp} 개막!", "FP1 곧 시작 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: 프랙티스", "톱10은 Q2 직행 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "예선 전 마지막 주행 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "스프린트 예선 전 마지막 주행 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: 스프린트 예선", "스프린트 그리드 승부 곧 시작 ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "예선 전 마지막 주행 🛠️👀"),
         "QNR1": ("🎯 {gp}: 예선", "폴 포지션 경쟁 곧 시작 ⏱️🔥"),
         "Sprint": ("⚡ {gp}: 스프린트", "12점이 걸린 승부 🏁🔥"),
         "Race": ("🏆 {gp}: 결승", "25점이 걸린 승부 🏁🔥"),
@@ -104,7 +120,9 @@ TEMPLATES = {
     "zh": {
         "FP1": ("🏍️ {gp}开幕！", "FP1即将开始 🔥👀"),
         "PRACTICE": ("⏱️ {gp}：练习赛", "前10名直通Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}：FP2", "排位赛前最后一节练习 🛠️👀"),
+        "FP2": ("🔧 {gp}：FP2", "冲刺排位赛前最后一节练习 🛠️👀"),
+        "SPQ": ("⏱️ {gp}：冲刺排位赛", "冲刺发车顺序争夺开始 ⚡🔥"),
+        "FP3": ("🔧 {gp}：FP3", "排位赛前最后一节练习 🛠️👀"),
         "QNR1": ("🎯 {gp}：排位赛", "杆位争夺战即将开始 ⏱️🔥"),
         "Sprint": ("⚡ {gp}：冲刺赛", "争夺12个积分 🏁🔥"),
         "Race": ("🏆 {gp}：正赛日", "争夺25个积分 🏁🔥"),
@@ -112,7 +130,9 @@ TEMPLATES = {
     "ru": {
         "FP1": ("🏍️ {gp} начинается!", "FP1 скоро стартует 🔥👀"),
         "PRACTICE": ("⏱️ {gp}: Практика", "Топ-10 сразу в Q2 🏁🔥"),
-        "FP2": ("🔧 {gp}: FP2", "Последняя практика перед Q1 🛠️👀"),
+        "FP2": ("🔧 {gp}: FP2", "Последняя практика перед Sprint Q 🛠️👀"),
+        "SPQ": ("⏱️ {gp}: Sprint Quali", "Борьба за спринт-поул скоро ⚡🔥"),
+        "FP3": ("🔧 {gp}: FP3", "Последняя практика перед Q1 🛠️👀"),
         "QNR1": ("🎯 {gp}: Квалификация", "Борьба за поул скоро начнётся ⏱️🔥"),
         "Sprint": ("⚡ {gp}: Спринт", "На кону 12 очков 🏁🔥"),
         "Race": ("🏆 {gp}: День гонки", "На кону 25 очков 🏁🔥"),
@@ -122,13 +142,15 @@ TEMPLATES = {
 # Results push ("results are in"), sent by the uploader once a session's results are readable in Strapi.
 # Same rules as TEMPLATES: fixed copy per session and language, the GP name the only variable, approved by
 # Ankur once (direction approved 2026-11-19). No push after Q1: the Qualifying one (after Q2) covers both.
-RESULT_TYPES = ("FP1", "PRACTICE", "FP2", "QNR2", "Sprint", "Race")
+RESULT_TYPES = ("FP1", "PRACTICE", "FP2", "SPQ", "FP3", "QNR2", "Sprint", "Race")
 RESULT_TEMPLATES = {
     "en": {
         "FP1": ("📊 {gp}: FP1 results", "See who topped FP1 👀🔥"),
         "PRACTICE": ("📊 {gp}: Practice", "Results are in: who made Q2? 🏁👀"),
         "FP2": ("📊 {gp}: FP2 results", "See who topped FP2 👀🔥"),
-        "QNR2": ("🏁 {gp}: Grid is set", "See who took pole 👀🔥"),
+        "SPQ": ("📊 {gp}: Sprint grid", "See who took Sprint pole 👀🔥"),
+        "FP3": ("📊 {gp}: FP3 results", "See who topped FP3 👀🔥"),
+        "QNR2": ("🏁 {gp}: Race grid set", "See who took pole 👀🔥"),
         "Sprint": ("⚡ {gp}: Sprint results", "See who won the Sprint 🏆🔥"),
         "Race": ("🏆 {gp}: Race results", "See who won the Race 🏆🔥"),
     },
@@ -136,6 +158,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}: risultati FP1", "Scopri il più veloce delle FP1 👀🔥"),
         "PRACTICE": ("📊 {gp}: Practice", "Risultati: chi va in Q2? 🏁👀"),
         "FP2": ("📊 {gp}: risultati FP2", "Scopri il più veloce delle FP2 👀🔥"),
+        "SPQ": ("📊 {gp}: griglia Sprint", "Scopri chi ha la Sprint pole 👀🔥"),
+        "FP3": ("📊 {gp}: risultati FP3", "Scopri il più veloce delle FP3 👀🔥"),
         "QNR2": ("🏁 {gp}: griglia decisa", "Scopri chi ha la pole 👀🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "Risultati: scopri chi ha vinto la Sprint 🏆🔥"),
         "Race": ("🏆 {gp}: risultati gara", "Scopri chi ha vinto la gara 🏆🔥"),
@@ -144,6 +168,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}: resultados FP1", "Mira quién fue el más rápido en FP1 👀🔥"),
         "PRACTICE": ("📊 {gp}: Práctica", "Resultados: ¿quién va a Q2? 🏁👀"),
         "FP2": ("📊 {gp}: resultados FP2", "Mira quién fue el más rápido en FP2 👀🔥"),
+        "SPQ": ("📊 {gp}: parrilla Sprint", "Mira quién ganó la Sprint pole 👀🔥"),
+        "FP3": ("📊 {gp}: resultados FP3", "Mira quién fue el más rápido en FP3 👀🔥"),
         "QNR2": ("🏁 {gp}: parrilla lista", "Mira quién se llevó la pole 👀🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "Resultados: mira quién ganó la Sprint 🏆🔥"),
         "Race": ("🏆 {gp}: resultado final", "Mira quién ganó la carrera 🏆🔥"),
@@ -152,6 +178,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}: resultado FP1", "Veja quem foi o mais rápido no FP1 👀🔥"),
         "PRACTICE": ("📊 {gp}: Treino", "Resultados: quem vai ao Q2? 🏁👀"),
         "FP2": ("📊 {gp}: resultado FP2", "Veja quem foi o mais rápido no FP2 👀🔥"),
+        "SPQ": ("📊 {gp}: grid da Sprint", "Veja quem fez a Sprint pole 👀🔥"),
+        "FP3": ("📊 {gp}: resultado FP3", "Veja quem foi o mais rápido no FP3 👀🔥"),
         "QNR2": ("🏁 {gp}: grid definido", "Veja quem ficou com a pole 👀🔥"),
         "Sprint": ("⚡ {gp}: Sprint", "Resultado: veja quem venceu a Sprint 🏆🔥"),
         "Race": ("🏆 {gp}: resultado final", "Veja quem venceu a corrida 🏆🔥"),
@@ -160,6 +188,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp} : résultats FP1", "Qui a dominé les FP1 ? 👀🔥"),
         "PRACTICE": ("📊 {gp} : Practice", "Résultats : qui file en Q2 ? 🏁👀"),
         "FP2": ("📊 {gp} : résultats FP2", "Qui a dominé les FP2 ? 👀🔥"),
+        "SPQ": ("📊 {gp} : grille Sprint", "Qui a signé la Sprint pole ? 👀🔥"),
+        "FP3": ("📊 {gp} : résultats FP3", "Qui a dominé les FP3 ? 👀🔥"),
         "QNR2": ("🏁 {gp} : grille connue", "Découvre qui a signé la pole 👀🔥"),
         "Sprint": ("⚡ {gp} : Sprint", "Résultats : découvre qui a gagné 🏆🔥"),
         "Race": ("🏆 {gp} : résultat final", "Découvre le vainqueur de la course 🏆🔥"),
@@ -168,6 +198,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}: FP1-Ergebnis", "Wer war in FP1 vorne? 👀🔥"),
         "PRACTICE": ("📊 {gp}: Practice", "Ergebnis da: Wer ist direkt in Q2? 🏁👀"),
         "FP2": ("📊 {gp}: FP2-Ergebnis", "Wer war in FP2 vorne? 👀🔥"),
+        "SPQ": ("📊 {gp}: Sprint-Grid", "Sieh, wer Sprint-Pole hat 👀🔥"),
+        "FP3": ("📊 {gp}: FP3-Ergebnis", "Wer war in FP3 vorne? 👀🔥"),
         "QNR2": ("🏁 {gp}: Grid steht", "Sieh, wer auf Pole steht 👀🔥"),
         "Sprint": ("⚡ {gp}: Sprint-Ergebnis", "Sieh, wer den Sprint gewonnen hat 🏆🔥"),
         "Race": ("🏆 {gp}: Rennergebnis", "Sieh, wer das Rennen gewonnen hat 🏆🔥"),
@@ -176,6 +208,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}：FP1結果", "FP1トップは誰？ 👀🔥"),
         "PRACTICE": ("📊 {gp}：プラクティス結果", "Q2直行は誰？ 🏁👀"),
         "FP2": ("📊 {gp}：FP2結果", "FP2トップは誰？ 👀🔥"),
+        "SPQ": ("📊 {gp}：スプリント予選結果", "スプリントのポールは誰？ 👀🔥"),
+        "FP3": ("📊 {gp}：FP3結果", "FP3トップは誰？ 👀🔥"),
         "QNR2": ("🏁 {gp}：グリッド確定", "ポールポジションは誰？ 👀🔥"),
         "Sprint": ("⚡ {gp}：スプリント結果", "スプリント優勝は誰？ 🏆🔥"),
         "Race": ("🏆 {gp}：決勝結果", "決勝の優勝は誰？ 🏆🔥"),
@@ -184,6 +218,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}: FP1 결과", "FP1 1위는 누구? 👀🔥"),
         "PRACTICE": ("📊 {gp}: 프랙티스 결과", "Q2 직행은 누구? 🏁👀"),
         "FP2": ("📊 {gp}: FP2 결과", "FP2 1위는 누구? 👀🔥"),
+        "SPQ": ("📊 {gp}: 스프린트 그리드", "스프린트 폴은 누구? 👀🔥"),
+        "FP3": ("📊 {gp}: FP3 결과", "FP3 1위는 누구? 👀🔥"),
         "QNR2": ("🏁 {gp}: 그리드 확정", "폴 포지션은 누구? 👀🔥"),
         "Sprint": ("⚡ {gp}: 스프린트 결과", "스프린트 우승자는 누구? 🏆🔥"),
         "Race": ("🏆 {gp}: 결승 결과", "결승 우승자는 누구? 🏆🔥"),
@@ -192,6 +228,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}：FP1成绩", "看看谁是FP1最快 👀🔥"),
         "PRACTICE": ("📊 {gp}：练习赛成绩", "谁直通Q2？ 🏁👀"),
         "FP2": ("📊 {gp}：FP2成绩", "看看谁是FP2最快 👀🔥"),
+        "SPQ": ("📊 {gp}：冲刺排位成绩", "看看谁拿下冲刺杆位 👀🔥"),
+        "FP3": ("📊 {gp}：FP3成绩", "看看谁是FP3最快 👀🔥"),
         "QNR2": ("🏁 {gp}：发车顺序出炉", "看看谁拿下杆位 👀🔥"),
         "Sprint": ("⚡ {gp}：冲刺赛成绩", "看看谁赢下冲刺赛 🏆🔥"),
         "Race": ("🏆 {gp}：正赛成绩", "看看谁赢下正赛 🏆🔥"),
@@ -200,6 +238,8 @@ RESULT_TEMPLATES = {
         "FP1": ("📊 {gp}: итоги FP1", "Кто был быстрее всех в FP1? 👀🔥"),
         "PRACTICE": ("📊 {gp}: Практика", "Итоги: кто сразу в Q2? 🏁👀"),
         "FP2": ("📊 {gp}: итоги FP2", "Кто был быстрее всех в FP2? 👀🔥"),
+        "SPQ": ("📊 {gp}: решётка спринта", "Узнай, кто взял спринт-поул 👀🔥"),
+        "FP3": ("📊 {gp}: итоги FP3", "Кто был быстрее всех в FP3? 👀🔥"),
         "QNR2": ("🏁 {gp}: поул определён", "Узнай, кто его взял 👀🔥"),
         "Sprint": ("⚡ {gp}: итоги спринта", "Узнай, кто выиграл спринт 🏆🔥"),
         "Race": ("🏆 {gp}: итоги гонки", "Узнай, кто выиграл гонку 🏆🔥"),

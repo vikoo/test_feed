@@ -39,7 +39,7 @@ PUSH_LATE_MINUTES = 30
 # Minutes a push waits for motogp.com's "official" classification (Ankur, 2026-11-20, as a user would want it):
 # FP1/FP2 push on the quick version (nothing depends on their order); Practice ("who made Q2?") and Q2
 # ("who took pole?") wait for it, since a lap deleted after the session can change exactly that.
-HOLD_MINUTES = {"FP1": 0, "PRACTICE": 10, "FP2": 0, "QNR2": 10, "Sprint": 0, "Race": 0}
+HOLD_MINUTES = {"FP1": 0, "PRACTICE": 10, "FP2": 0, "SPQ": 10, "FP3": 0, "QNR2": 10, "Sprint": 0, "Race": 0}
 # The Strapi nginx proxy answers identical GraphQL queries (the app's too) from a cache for about 5 minutes.
 # A push sent sooner after the last row change can open the app on the old answer, so it waits this long.
 APP_CACHE_MINUTES = 6

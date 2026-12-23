@@ -12,7 +12,9 @@ TARGET_CATEGORY_ID_FOR_RACE_RESULT = "e8c110ad-64aa-4e8e-8a86-f2f152f6a942"
 event_category_map = {
     "FP1": "FP1",
     "FP2": "FP2",
+    "FP3": "FP3",
     "PR": "PRACTICE",
+    "SPQ": "SPQ",
     "SPR": "Sprint",
     "Q1": "QNR1",
     "Q2": "QNR2",
@@ -23,6 +25,8 @@ race_session_map_from_strapi_to_moto_gp = {
     "FP1": "FP1",
     "PRACTICE": "PR",
     "FP2": "FP2",
+    "SPQ": "SPQ",
+    "FP3": "FP3",
     "QNR1": "Q1",
     "QNR2": "Q2",
     "Sprint": "SPR",
