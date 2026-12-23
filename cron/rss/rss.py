@@ -24,6 +24,14 @@ def parse_date_safely(date_string):
     # Return current time as fallback
     return datetime.now(timezone.utc)
 
+def should_include_feed(is_f1_feed: bool, feed, feed_source: str) -> bool:
+  """Filter out off-topic non-MotoGP categories from multi-series RSS feeds (e.g. GPOne)."""
+  if is_f1_feed or feed_source != "gpone":
+    return True
+  link = (feed.get("link", "") if isinstance(feed, dict) else getattr(feed, "link", "")) or ""
+  return "/motogp/" in link.lower()
+
+
 def fetch_and_process_feeds(is_f1_feed: bool):
   # GET CONFIG
   config = get_config_for_feeds(is_f1_feed)
@@ -85,6 +93,9 @@ def fetch_and_process_feeds(is_f1_feed: bool):
         config_epoch = get_epoch(config_date)
         logger.debug(f"feed date: {feed_date}")
         if feed_epoch > config_epoch:
+          if not should_include_feed(is_f1_feed, feed, feed_source):
+            logger.info(f"skipping off-topic {feed_source} feed: {feed.title}")
+            continue
           logger.info(f"processing feed title: {feed.title}")
           logger.debug(f"processing feed: {feed}")
           process_feed(is_f1_feed, feed, feed_source)
@@ -102,6 +113,9 @@ def fetch_and_process_feeds(is_f1_feed: bool):
             continue
 
         if is_last_feed_found:
+          if not should_include_feed(is_f1_feed, feed, feed_source):
+            logger.info(f"guid skipping off-topic {feed_source} feed: {feed.title}")
+            continue
           logger.info(f"guid processing feed title: {feed.title}")
           logger.debug(f"guid processing feed: {feed}")
           process_feed(is_f1_feed, feed, feed_source)
