@@ -1,1 +1,129 @@
-""
+{
+  "data": {
+    "grandPrixes": {
+      "data": [
+        {
+          "id": "85",
+          "attributes": {
+            "name": "THAILAND GP 27",
+            "startDate": "2027-03-05T05:00:00.000Z",
+            "fullName": "THAILAND GRAND PRIX",
+            "endDate": "2027-03-07T08:45:00.000Z",
+            "round": "01",
+            "season": {
+              "data": {
+                "attributes": {
+                  "year": "2027"
+                }
+              }
+            },
+            "track": {
+              "data": {
+                "id": "1",
+                "attributes": {
+                  "name": "Chang International Circuit",
+                  "imageOutline": "https://purple-sector-bucket.s3.ap-south-1.amazonaws.com/tracks/chang_thailand.png",
+                  "image": "https://purple-sector-bucket.s3.ap-south-1.amazonaws.com/wheelie/tracks/detailed/chang_thailand.png",
+                  "imageFancy": null,
+                  "city": "Buriram",
+                  "country": "Thailand",
+                  "latitude": 14.95811075671484,
+                  "longitude": 103.08484915515275
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "races": {
+      "data": [
+        {
+          "id": "616",
+          "attributes": {
+            "type": "SPQ",
+            "startTime": "2027-03-05T09:00:00.000Z",
+            "grandPrix": {
+              "data": {
+                "id": "85"
+              }
+            },
+            "weather": {
+              "data": {
+                "id": "102"
+              }
+            }
+          }
+        },
+        {
+          "id": "618",
+          "attributes": {
+            "type": "QNR1",
+            "startTime": "2027-03-06T05:00:00.000Z",
+            "grandPrix": {
+              "data": {
+                "id": "85"
+              }
+            },
+            "weather": {
+              "data": {
+                "id": "103"
+              }
+            }
+          }
+        },
+        {
+          "id": "619",
+          "attributes": {
+            "type": "QNR2",
+            "startTime": "2027-03-06T05:25:00.000Z",
+            "grandPrix": {
+              "data": {
+                "id": "85"
+              }
+            },
+            "weather": {
+              "data": {
+                "id": "104"
+              }
+            }
+          }
+        },
+        {
+          "id": "620",
+          "attributes": {
+            "type": "Sprint",
+            "startTime": "2027-03-06T09:00:00.000Z",
+            "grandPrix": {
+              "data": {
+                "id": "85"
+              }
+            },
+            "weather": {
+              "data": {
+                "id": "105"
+              }
+            }
+          }
+        },
+        {
+          "id": "621",
+          "attributes": {
+            "type": "Race",
+            "startTime": "2027-03-07T08:00:00.000Z",
+            "grandPrix": {
+              "data": {
+                "id": "85"
+              }
+            },
+            "weather": {
+              "data": {
+                "id": "106"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
